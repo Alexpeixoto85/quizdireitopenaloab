@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Direito Penal - 43º Exame da OAB</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            color: #7f8c8d;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-container {
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #3498db;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .question-counter {
+            text-align: right;
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .question-container {
+            margin-bottom: 30px;
+        }
+        
+        .question {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .option.selected {
+            border-color: #3498db;
+            background-color: #e1f0fa;
+        }
+        
+        .option.correct {
+            border-color: #2ecc71;
+            background-color: #d5f4e6;
+        }
+        
+        .option.incorrect {
+            border-color: #e74c3c;
+            background-color: #fadbd8;
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d5f4e6;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .feedback.incorrect {
+            background-color: #fadbd8;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .feedback-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .feedback-content {
+            line-height: 1.5;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-prev {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-next {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-submit {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-restart {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        button:hover:not(:disabled) {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .results-container {
+            text-align: center;
+            display: none;
+        }
+        
+        .results-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 20px;
+        }
+        
+        .results-message {
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+        
+        .results-details {
+            text-align: left;
+            margin-top: 30px;
+        }
+        
+        .result-item {
+            padding: 15px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .result-question {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .result-answer {
+            color: #7f8c8d;
+        }
+        
+        .result-correct {
+            color: #2ecc71;
+        }
+        
+        .result-incorrect {
+            color: #e74c3c;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .question {
+                font-size: 16px;
+            }
+            
+            button {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Quiz de Direito Penal</h1>
+            <p class="description">Questões extraídas do 43º Exame da OAB - Teste seus conhecimentos!</p>
+        </header>
+        
+        <div class="progress-container">
+            <div class="question-counter">Questão <span id="current-question">1</span> de <span id="total-questions">10</span></div>
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+        </div>
+        
+        <div id="quiz-container">
+            <div class="question-container">
+                <div class="question" id="question-text"></div>
+                <div class="options" id="options-container"></div>
+                <div class="feedback" id="feedback">
+                    <div class="feedback-title" id="feedback-title"></div>
+                    <div class="feedback-content" id="feedback-content"></div>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button id="prev-btn" class="btn-prev" disabled>Anterior</button>
+                <button id="next-btn" class="btn-next">Próxima</button>
+            </div>
+        </div>
+        
+        <div id="results-container" class="results-container">
+            <h2 class="results-title">Resultado do Quiz</h2>
+            <div class="score" id="score">0/10</div>
+            <p class="results-message" id="results-message"></p>
+            <button id="restart-btn" class="btn-restart">Refazer Quiz</button>
+            
+            <div class="results-details" id="results-details"></div>
+        </div>
+    </div>
+
+    <script>
+        // Questões de Direito Penal extraídas da prova
+        const questions = [
+            {
+                question: "Oliver, que já fora condenado por crime culposo anteriormente e que terminara de cumprir sua pena há dois anos, cometeu o crime de lesão corporal de natureza grave, previsto no Art. 129, § 1º, do CP, cuja pena cominada é de um a cinco anos de reclusão. Ele foi condenado à pena de um ano e oito meses de reclusão, tendo sua condenação sido proferida três anos após o término do cumprimento da pena pelo crime culposo anterior. Tomando por base o delito praticado e a pena aplicada, sobre a possibilidade de Oliver ter sua pena privativa de liberdade substituída por duas penas restritivas de direitos, assinale a afirmativa correta.",
+                options: [
+                    "A) A reincidência só impediria a substituição se o crime anterior também fosse doloso.",
+                    "B) A reincidência em crime culposo não impede a substituição e tampouco há óbice pelo fato de o crime ser cometido com violência à pessoa.",
+                    "C) Uma vez que Oliver é reincidente, a substituição é vedada, sendo indiferente o fato de o crime anterior ser culposo ou mesmo o fato de o novo crime ter sido cometido com violência à pessoa.",
+                    "D) Apesar de a reincidência em crime culposo não obstar a substituição, o fato de o crime ter sido cometido com violência à pessoa impede a substituição pela pena restritiva de direitos."
+                ],
+                correctAnswer: 1,
+                explanation: "A resposta correta é a B. Segundo o Art. 44, § 2º, do CP, a reincidência em crime culposo não impede a substituição da pena privativa de liberdade por restritiva de direitos, nem há óbice pelo fato de o crime ter sido cometido com violência à pessoa."
+            },
+            {
+                question: "Rodrigo, brasileiro, obteve bolsa de estudos para intercâmbio de seis meses em uma universidade nos Estados Unidos. Nesse período, Rodrigo começou a namorar Mary, uma jovem estadunidense. Após uma crise de ciúmes, Rodrigo matou Mary, por estrangulamento, no apartamento em que morava na Flórida. O feminicídio constitui infração penal nos Estados Unidos. No dia seguinte aos fatos, Rodrigo retornou ao Brasil. Como advogado da família da vítima, esclareça a viabilidade de aplicação da Lei Penal brasileira a Rodrigo, identificando o princípio penal correspondente.",
+                options: [
+                    "A) O princípio da bandeira ou do pavilhão admite a responsabilidade penal de Rodrigo pelo fato ocorrido no estrangeiro.",
+                    "B) O princípio da personalidade passiva impede a responsabilidade penal de Rodrigo, pois a vítima era estadunidense.",
+                    "C) O princípio da personalidade ativa enseja a hipótese de extraterritorialidade condicionada, autorizando a aplicação da Lei Penal brasileira a Rodrigo.",
+                    "D) O princípio da defesa ou da proteção impede a aplicação da Lei brasileira a fatos ocorridos no exterior, especialmente quando o autor do fato for brasileiro nato."
+                ],
+                correctAnswer: 2,
+                explanation: "A resposta correta é a C. O princípio da personalidade ativa (Art. 7º, II, b, do CP) estabelece que a lei brasileira se aplica a crimes cometidos por brasileiro no exterior, desde que o fato seja também punível no país onde ocorreu e que o agente tenha sido admitido no Brasil."
+            },
+            {
+                question: "João mora em Ipanema e, há dois anos, faz aula de futevôlei na praia do Leblon, três vezes por semana. João sempre realiza tal trajeto em sua bicicleta elétrica, da marca Bike legal, cor preta com banco de couro marrom. No mês passado, ao final do treino, João pegou uma bicicleta elétrica idêntica à sua e voltou para casa. Dias depois, João foi intimado a comparecer à Delegacia de Polícia para prestar declarações sobre um possível crime de furto, uma vez que o circuito de câmeras permitiu identificar que João havia levado a bicicleta de uma moça de nome Fernanda. No caso narrado, é correto afirmar que João agiu diante de",
+                options: [
+                    "A) erro de tipo essencial.",
+                    "B) erro de tipo acidental.",
+                    "C) estado de necessidade.",
+                    "D) erro de proibição direto."
+                ],
+                correctAnswer: 0,
+                explanation: "A resposta correta é a A. O erro de tipo essencial (Art. 20, caput, do CP) ocorre quando o agente, por ignorância ou erro, se engana sobre elemento constitutivo do tipo legal de crime. João acreditava estar pegando sua própria bicicleta, não tendo consciência de que praticava o furto."
+            },
+            {
+                question: "Ateneu e Moisés combinaram a prática conjunta de um crime de furto. Moisés, exímio motorista, aguardou na rua com o carro já ligado e Ateneu, especialista em abertura de cofres, ingressou na residência de um famoso jogador de futebol que atuava no exterior. Ambos pensavam que a casa estava vazia, mas ao ingressar no imóvel, Ateneu se deparou com Izabel, empregada doméstica que trabalhava no local, tendo, então, sacado a arma de fogo que portava, sem a ciência de Moisés, e matado Izabel com um tiro na testa. Ateneu levou consigo joias e dinheiro. Ao tomar ciência da morte de Izabel, Moisés não quis ficar com nada. Diante de tal situação hipotética, assinale a afirmativa correta.",
+                options: [
+                    "A) Moisés não praticou fato criminalmente punível.",
+                    "B) Ambos praticaram, em coautoria, os delitos de homicídio e roubo.",
+                    "C) Ateneu praticou o delito de furto qualificado pelo resultado morte.",
+                    "D) Moisés deve ser responsabilizado mediante aplicação da pena relativa ao crime de furto."
+                ],
+                correctAnswer: 3,
+                explanation: "A resposta correta é a D. Moisés responde apenas pelo crime de furto, pois o homicídio praticado por Ateneu foi um excesso doloso (Art. 29, § 2º, do CP), não previsto no acordo inicial entre os coautores."
+            },
+            {
+                question: "Após ter seu pedido de aumento salarial negado, Sara, empregada doméstica, adicionou, com intenção de matar, veneno na feijoada que preparou para Raquel, sua patroa. Raquel sentiu-se mal, sendo socorrida por terceiros e levada ao hospital, onde contraiu uma infecção. Ela veio a falecer dois meses após ser internada, pois a infecção fora agravada pela ingestão de veneno. Sobre tal situação hipotética, assinale a opção que indica, corretamente, o delito praticado por Sara.",
+                options: [
+                    "A) Homicídio doloso tentado.",
+                    "B) Homicídio culposo tentado.",
+                    "C) Homicídio doloso consumado.",
+                    "D) Lesão corporal seguida de morte."
+                ],
+                correctAnswer: 2,
+                explanation: "A resposta correta é a C. Configura-se homicídio doloso consumado (Art. 121, caput, do CP), pois houve nexo de causalidade entre a conduta de Sara e o resultado morte, ainda que tenha havido concausa (a infecção hospitalar). A teoria da equivalência dos antecedentes aplica-se nesse caso."
+            },
+            {
+                question: "Gabriela se dirigiu a uma agência da Caixa Econômica Federal, empresa pública federal, a fim de tentar sacar benefício assistencial pago pela União a pessoas em situação de vulnerabilidade financeira, munida de documentos falsos, em nome de terceira pessoa. Gabriela foi presa em flagrante, sendo constatado que ela estava cumprindo pena em regime aberto domiciliar por condenação relativa a outro fato. Em relação à execução penal, assinale a afirmativa que define as consequências do evento narrado.",
+                options: [
+                    "A) A responsabilização de Gabriela depende de representação da vítima, por se tratar de delito de estelionato.",
+                    "B) Ao tomar conhecimento do novo crime, o Juiz da execução pode reconhecer a falta grave e determinar a regressão de regime sem necessidade de contraditório.",
+                    "C) Em razão da prática de crime, em tese, no curso da execução, Gabriela perdeu em definitivo o direito de obter livramento condicional pela condenação em execução.",
+                    "D) A prática de novo crime cometido por Gabriela configura, em tese, falta disciplinar de natureza grave, autorizando, de forma fundamentada, a regressão de regime per saltum."
+                ],
+                correctAnswer: 3,
+                explanation: "A resposta correta é a D. A prática de novo crime durante a execução penal configura falta grave (Art. 50, II, da LEP), que pode autorizar a regressão de regime, inclusive per saltum (do regime aberto para o fechado), desde que devidamente fundamentada."
+            },
+            {
+                question: "Marcos foi denunciado como incurso nas penas do delito de furto simples, que consiste em um a quatro anos de reclusão. Ao apresentar resposta à acusação, a defesa se resguardou o direito de se manifestar sobre o mérito em momento oportuno. Entretanto, antes da audiência de instrução e do julgamento, você foi nomeado(a), em substituição ao advogado anterior, e percebeu que, à época da citação, já havia sido concluída a prescrição da pretensão punitiva. Assinale a opção que apresenta, corretamente, sua conduta para o caso.",
+                options: [
+                    "A) Somente pela via do habeas corpus perante o Tribunal será possível alegar, pela primeira vez, a tese de extinção da punibilidade.",
+                    "B) Não há que se falar em preclusão, porque o requerimento de extinção da punibilidade pode ser formulado a qualquer tempo.",
+                    "C) Há preclusão temporal para alegar a matéria, porque a alegação de extinção da punibilidade somente pode ser feita por ocasião da resposta à acusação.",
+                    "D) Aguardar o momento das alegações finais para postular a extinção da punibilidade, sendo certo que a viabilidade de debater o tema depende do reconhecimento de deficiência da defesa anteriormente constituída."
+                ],
+                correctAnswer: 1,
+                explanation: "A resposta correta é a B. A matéria de extinção da punibilidade pode ser alegada a qualquer tempo (Art. 395, IV, do CPP), não havendo preclusão para sua arguição, podendo ser suscitada inclusive em sede de alegações finais ou recursos."
+            },
+            {
+                question: "Fábio foi submetido a julgamento pelo Tribunal do Júri e, ao final, condenado a uma pena de 15 anos de reclusão, em regime inicial fechado. Você, como advogado(a) de Fábio, interpôs tempestivo e cabível recurso. Assinale a opção que indica o recurso correto interposto e/ou suas características.",
+                options: [
+                    "A) O recurso cabível é de apelação e o efeito devolutivo é restrito aos fundamentos de interposição.",
+                    "B) A alegação de decisão manifestamente contrária à prova dos autos só pode ser repetida por, no máximo, três vezes.",
+                    "C) O recurso cabível é o recurso em sentido estrito e tem efeito regressivo que pode ser exercido pelos próprios jurados.",
+                    "D) O recurso cabível tem ampla devolutividade, podendo o Tribunal rever todos os aspectos da sentença penal condenatória, inclusive as teses atinentes à materialidade e à autoria."
+                ],
+                correctAnswer: 0,
+                explanation: "A resposta correta é a A. O recurso cabível contra sentença do Tribunal do Júri é a apelação (Art. 593, III, do CPP), cujo efeito devolutivo é restrito aos fundamentos de interposição, não podendo o Tribunal adentrar em questões de mérito não impugnadas."
+            },
+            {
+                question: "Leda se candidatou a uma vaga de emprego na sociedade empresária X. Ao se apresentar, a sócia-administradora Vera afirmou que 'pessoas de cor de pele escura não são compatíveis com o perfil da vaga', impedindo, assim, que Leda prosseguisse no processo seletivo. Indignada, Leda procura você, como advogado(a), a fim de defender seus interesses. Atuando na seara criminal em defesa dos interesses de Leda, você pode",
+                options: [
+                    "A) propor acordo de não persecução penal à sociedade empresária X.",
+                    "B) ajuizar queixa-crime em face de Vera pelo delito de ação penal privada em tese ocorrido.",
+                    "C) promover, diretamente, a ação penal privada subsidiária da pública, de competência da Justiça Federal.",
+                    "D) comunicar o fato à autoridade policial e/ou ao Ministério Público, por se tratar de fato sujeito à ação penal pública incondicionada."
+                ],
+                correctAnswer: 3,
+                explanation: "A resposta correta é a D. O crime de discriminação racial (Art. 20 da Lei 7.716/89) é de ação penal pública incondicionada, devendo o fato ser comunicado à autoridade policial e/ou ao Ministério Público para que promovam a ação penal."
+            },
+            {
+                question: "Bernardo agrediu Carolina, sua ex-companheira, causando-lhe lesões corporais leves, em razão de a vítima ser mulher. O delito em questão é apenado com reclusão de dois a cinco anos. Na qualidade de advogado(a) de Carolina, cabe notar que,",
+                options: [
+                    "A) apesar do término do relacionamento, as disposições da Lei de Violência Doméstica e Familiar contra a Mulher são aplicáveis; ademais, não é cabível o Acordo de Não Persecução Penal, não havendo medida processual consensual em favor de Bernardo.",
+                    "B) devido ao término do relacionamento, as disposições da Lei de Violência Doméstica e Familiar contra a Mulher não são aplicáveis, mas Bernardo não pode se beneficiar de sursis processual ante a quantidade de pena abstratamente cominada ao delito.",
+                    "C) apesar do término do relacionamento, as disposições da Lei de Violência Doméstica e Familiar contra a Mulher são aplicáveis, de forma a se admitir a retratação da representação de Carolina, antes do recebimento da denúncia, em audiência especialmente designada para tal fim.",
+                    "D) devido ao término do relacionamento, as disposições da Lei de Violência Doméstica e Familiar contra a Mulher não são aplicáveis, de modo que Bernardo pode se beneficiar de sursis processual."
+                ],
+                correctAnswer: 0,
+                explanation: "A resposta correta é a A. A Lei Maria da Penha (Lei 11.340/2006) aplica-se mesmo após o término do relacionamento, quando a violência decorre da condição de gênero. Além disso, não é cabível acordo de não persecução penal nos crimes de violência doméstica."
+            }
+        ];
+
+        // Variáveis de controle do quiz
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let quizCompleted = false;
+
+        // Elementos do DOM
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackContent = document.getElementById('feedback-content');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const currentQuestionElement = document.getElementById('current-question');
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const progressBar = document.getElementById('progress-bar');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreElement = document.getElementById('score');
+        const resultsMessage = document.getElementById('results-message');
+        const resultsDetails = document.getElementById('results-details');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Inicializar o quiz
+        function initQuiz() {
+            totalQuestionsElement.textContent = questions.length;
+            showQuestion();
+            updateProgressBar();
+        }
+
+        // Mostrar a questão atual
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            questionText.textContent = question.question;
+            
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionElement.classList.add('selected');
+                }
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            
+            // Atualizar estado dos botões de navegação
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = 'Finalizar';
+                nextBtn.className = 'btn-submit';
+            } else {
+                nextBtn.textContent = 'Próxima';
+                nextBtn.className = 'btn-next';
+            }
+            
+            // Esconder feedback
+            feedback.style.display = 'none';
+        }
+
+        // Selecionar uma opção
+        function selectOption(index) {
+            userAnswers[currentQuestionIndex] = index;
+            
+            // Remover seleção de todas as opções
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            
+            // Adicionar seleção à opção clicada
+            options[index].classList.add('selected');
+            
+            // Mostrar feedback
+            showFeedback();
+        }
+
+        // Mostrar feedback da resposta
+        function showFeedback() {
+            const question = questions[currentQuestionIndex];
+            const userAnswer = userAnswers[currentQuestionIndex];
+            
+            if (userAnswer === null) return;
+            
+            const options = document.querySelectorAll('.option');
+            
+            // Marcar resposta correta e incorreta
+            options[question.correctAnswer].classList.add('correct');
+            if (userAnswer !== question.correctAnswer) {
+                options[userAnswer].classList.add('incorrect');
+            }
+            
+            // Mostrar explicação
+            feedbackTitle.textContent = userAnswer === question.correctAnswer ? 
+                'Resposta Correta!' : 'Resposta Incorreta';
+            feedbackContent.textContent = question.explanation;
+            feedback.className = userAnswer === question.correctAnswer ? 
+                'feedback correct' : 'feedback incorrect';
+            feedback.style.display = 'block';
+        }
+
+        // Navegar para a próxima questão
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+                updateProgressBar();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // Navegar para a questão anterior
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+                updateProgressBar();
+            }
+        }
+
+        // Atualizar barra de progresso
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Finalizar o quiz e mostrar resultados
+        function finishQuiz() {
+            quizCompleted = true;
+            quizContainer.style.display = 'none';
+            resultsContainer.style.display = 'block';
+            
+            // Calcular pontuação
+            let score = 0;
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correctAnswer) {
+                    score++;
+                }
+            });
+            
+            scoreElement.textContent = `${score}/${questions.length}`;
+            
+            // Mostrar mensagem baseada na pontuação
+            if (score === questions.length) {
+                resultsMessage.textContent = 'Parabéns! Você acertou todas as questões!';
+            } else if (score >= questions.length * 0.7) {
+                resultsMessage.textContent = 'Bom trabalho! Você está bem preparado!';
+            } else if (score >= questions.length * 0.5) {
+                resultsMessage.textContent = 'Resultado razoável. Continue estudando!';
+            } else {
+                resultsMessage.textContent = 'Você precisa estudar mais. Não desanime!';
+            }
+            
+            // Mostrar detalhes das respostas
+            showResultsDetails();
+        }
+
+        // Mostrar detalhes dos resultados
+        function showResultsDetails() {
+            resultsDetails.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                
+                const questionElement = document.createElement('div');
+                questionElement.className = 'result-question';
+                questionElement.textContent = `Questão ${index + 1}: ${question.question.substring(0, 100)}...`;
+                
+                const answerElement = document.createElement('div');
+                answerElement.className = 'result-answer';
+                
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.correctAnswer;
+                
+                if (userAnswer === null) {
+                    answerElement.textContent = 'Você não respondeu esta questão.';
+                    answerElement.className += ' result-incorrect';
+                } else {
+                    answerElement.textContent = `Sua resposta: ${question.options[userAnswer]}`;
+                    answerElement.className += isCorrect ? ' result-correct' : ' result-incorrect';
+                    
+                    if (!isCorrect) {
+                        const correctAnswer = document.createElement('div');
+                        correctAnswer.textContent = `Resposta correta: ${question.options[question.correctAnswer]}`;
+                        correctAnswer.className = 'result-correct';
+                        answerElement.appendChild(correctAnswer);
+                    }
+                }
+                
+                resultItem.appendChild(questionElement);
+                resultItem.appendChild(answerElement);
+                resultsDetails.appendChild(resultItem);
+            });
+        }
+
+        // Reiniciar o quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            quizCompleted = false;
+            
+            quizContainer.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            
+            showQuestion();
+            updateProgressBar();
+        }
+
+        // Event listeners
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Inicializar o quiz quando a página carregar
+        window.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
